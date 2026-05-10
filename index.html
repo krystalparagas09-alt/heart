@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Heart Animation</title>
+
+
+
+  <style>
+
+    :root{
+
+      --beat-duration:1.15s;
+
+      --float-duration:5s;
+
+      --float-distance:22px;
+
+      --text-spin-duration:10s;
+
+    }
+
+
+
+    *{
+
+      margin:0;
+
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family: Arial, sans-serif;
+
+    }
+
+
+
+    body{
+
+      background:black;
+
+      overflow:hidden;
+
+      display:flex;
+
+      flex-direction:column;
+
+      justify-content:center;
+
+      align-items:center;
+
+      min-height:100vh;
+
+      gap:1rem;
+
+    }
+
+
+
+    .heart-float{
+
+      position:relative;
+
+      transform-origin:center center;
+
+      animation:float var(--float-duration) ease-in-out infinite;
+
+    }
+
+
+
+    @keyframes float{
+
+      0%, 100%{ transform:translateY(0); }
+
+      50%{ transform:translateY(calc(-1 * var(--float-distance))); }
+
+    }
+
+
+
+    .heart{
+
+      position:relative;
+
+      width:500px;
+
+      height:500px;
+
+      transform-origin:center center;
+
+      animation:heartbeat var(--beat-duration) ease-in-out infinite;
+
+    }
+
+
+
+    @keyframes heartbeat{
+
+      0%, 100%{ transform:scale(1); }
+
+      14%{ transform:scale(1.12); }
+
+      28%{ transform:scale(1); }
+
+      42%{ transform:scale(1.08); }
+
+      70%{ transform:scale(1); }
+
+    }
+
+
+
+    .text{
+
+      position:absolute;
+
+      left:0;
+
+      top:0;
+
+      transform-origin:center center;
+
+      --phase:0;
+
+      white-space:nowrap;
+
+      color:#ffb6c1;
+
+      font-size:18px;
+
+      font-weight:bold;
+
+      text-shadow:
+
+        0 0 5px #ff69b4,
+
+        0 0 10px #ff69b4,
+
+        0 0 20px #ff69b4;
+
+      animation:
+
+        glow 2s ease-in-out infinite alternate,
+
+        textSpin var(--text-spin-duration) linear infinite;
+
+      animation-delay:
+
+        0s,
+
+        calc(-1 * var(--text-spin-duration) * var(--phase));
+
+    }
+
+
+
+    @keyframes textSpin{
+
+      from{
+
+        transform:translate(-50%, -50%) rotate(0deg);
+
+      }
+
+      to{
+
+        transform:translate(-50%, -50%) rotate(360deg);
+
+      }
+
+    }
+
+
+
+    @keyframes glow{
+
+      from{ opacity:0.65; }
+
+      to{ opacity:1; }
+
+    }
+
+
+
+    .controls{
+
+      position:fixed;
+
+      bottom:max(16px, env(safe-area-inset-bottom));
+
+      left:50%;
+
+      transform:translateX(-50%);
+
+      display:flex;
+
+      flex-wrap:wrap;
+
+      align-items:center;
+
+      justify-content:center;
+
+      gap:12px 20px;
+
+      padding:12px 18px;
+
+      border-radius:12px;
+
+      background:rgba(20,20,20,0.85);
+
+      border:1px solid rgba(255,105,180,0.35);
+
+      box-shadow:0 0 20px rgba(255,105,180,0.15);
+
+      color:#ffb6c1;
+
+      font-size:13px;
+
+      max-width:calc(100vw - 24px);
+
+      z-index:10;
+
+    }
+
+
+
+    .controls label{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:8px;
+
+      cursor:pointer;
+
+      user-select:none;
+
+    }
+
+
+
+    .controls input[type="range"]{
+
+      width:140px;
+
+      accent-color:#ff69b4;
+
+    }
+
+
+
+    .presets{
+
+      display:flex;
+
+      gap:8px;
+
+      flex-wrap:wrap;
+
+      align-items:center;
+
+    }
+
+
+
+    .presets span{
+
+      opacity:0.75;
+
+      font-size:11px;
+
+      letter-spacing:0.04em;
+
+      text-transform:uppercase;
+
+    }
+
+
+
+    .presets button{
+
+      padding:6px 12px;
+
+      border-radius:8px;
+
+      border:1px solid rgba(255,105,180,0.45);
+
+      background:rgba(40,20,30,0.9);
+
+      color:#ffb6c1;
+
+      font-size:12px;
+
+      cursor:pointer;
+
+      transition:background 0.15s, border-color 0.15s;
+
+    }
+
+
+
+    .presets button:hover{
+
+      background:rgba(60,30,45,0.95);
+
+      border-color:rgba(255,182,193,0.75);
+
+    }
+
+
+
+    .presets button:active{
+
+      transform:scale(0.97);
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+
+
+  <div class="heart-float" id="heartFloat">
+
+    <div class="heart" id="heart"></div>
+
+  </div>
+
+
+
+  <div class="controls" role="group" aria-label="Animation controls">
+
+    <label>
+
+      Heartbeat
+
+      <input type="range" id="beatRange" min="0.65" max="2.4" step="0.05" value="1.15" />
+
+    </label>
+
+    <label>
+
+      Float
+
+      <input type="range" id="floatRange" min="2.5" max="11" step="0.25" value="5" />
+
+    </label>
+
+    <label>
+
+      Float height
+
+      <input type="range" id="floatDistRange" min="8" max="40" step="1" value="22" />
+
+    </label>
+
+    <label>
+
+      Text spin
+
+      <input type="range" id="spinRange" min="2" max="45" step="0.5" value="10" />
+
+    </label>
+
+    <div class="presets">
+
+      <span>Beat</span>
+
+      <button type="button" data-beat="slow">Slow</button>
+
+      <button type="button" data-beat="normal">Normal</button>
+
+      <button type="button" data-beat="fast">Fast</button>
+
+    </div>
+
+  </div>
+
+
+
+  <script>
+
+    const heart = document.getElementById("heart");
+
+    const beatRange = document.getElementById("beatRange");
+
+    const floatRange = document.getElementById("floatRange");
+
+    const floatDistRange = document.getElementById("floatDistRange");
+
+    const spinRange = document.getElementById("spinRange");
+
+
+
+    const beatPresets = { slow: 1.85, normal: 1.15, fast: 0.75 };
+
+
+
+    function syncBeatFromPreset(seconds){
+
+      beatRange.value = String(seconds);
+
+      document.documentElement.style.setProperty("--beat-duration", seconds + "s");
+
+    }
+
+
+
+    beatRange.addEventListener("input", () => {
+
+      document.documentElement.style.setProperty("--beat-duration", beatRange.value + "s");
+
+    });
+
+
+
+    floatRange.addEventListener("input", () => {
+
+      document.documentElement.style.setProperty("--float-duration", floatRange.value + "s");
+
+    });
+
+
+
+    floatDistRange.addEventListener("input", () => {
+
+      document.documentElement.style.setProperty("--float-distance", floatDistRange.value + "px");
+
+    });
+
+
+
+    spinRange.addEventListener("input", () => {
+
+      document.documentElement.style.setProperty("--text-spin-duration", spinRange.value + "s");
+
+    });
+
+
+
+    document.querySelectorAll("[data-beat]").forEach((btn) => {
+
+      btn.addEventListener("click", () => {
+
+        const key = btn.getAttribute("data-beat");
+
+        if (beatPresets[key] != null) syncBeatFromPreset(beatPresets[key]);
+
+      });
+
+    });
+
+
+
+    // Heart equation
+
+    for (let t = 0; t < Math.PI * 2; t += 0.12){
+
+      let x = 16 * Math.pow(Math.sin(t), 3);
+
+      let y =
+
+        13 * Math.cos(t) -
+
+        5 * Math.cos(2 * t) -
+
+        2 * Math.cos(3 * t) -
+
+        Math.cos(4 * t);
+
+
+
+      x *= 15;
+
+      y *= 15;
+
+
+
+      const text = document.createElement("div");
+
+      text.className = "text";
+
+      text.textContent = "I love you";
+
+      text.style.setProperty("--phase", (t / (Math.PI * 2)).toFixed(6));
+
+
+
+      text.style.left = `${250 + x}px`;
+
+      text.style.top = `${250 - y}px`;
+
+
+
+      heart.appendChild(text);
+
+    }
+
+  </script>
+
+
+
+</body>
+
+</html>
+
